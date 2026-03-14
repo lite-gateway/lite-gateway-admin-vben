@@ -31,7 +31,7 @@ export class StateHandler {
   }
 
   // 返回一个 Promise，等待 condition 变为 true
-  waitForCondition(): Promise<void> {
+  waitForCondition(): Promise<unknown> {
     return new Promise((resolve, reject) => {
       if (this.condition) {
         resolve(); // 如果 condition 已经为 true，立即 resolve

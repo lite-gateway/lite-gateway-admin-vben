@@ -21,8 +21,10 @@
   },
   "security": {
     "ipBlacklist": {
-      "title": "IP黑名单管理",
-      "title2": "白名单管理"
+      "title": "IP黑名单管理"
+    },
+    "whitelist": {
+      "title": "白名单管理"
     }
   },
   "system": {

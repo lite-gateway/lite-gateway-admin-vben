@@ -64,13 +64,13 @@ function formatCircles(circles: CircularDependencyResult[]): void {
  * @param options.staged - 是否只检查暂存区文件
  * @param options.verbose - 是否显示详细信息
  * @param options.config - 自定义配置
- * @returns Promise<void>
+ * @returns Promise<unknown>
  */
 async function checkCircular({
   config = {},
   staged,
   verbose,
-}: CommandOptions): Promise<void> {
+}: CommandOptions): Promise<unknown> {
   try {
     // 合并配置
     const finalConfig = {

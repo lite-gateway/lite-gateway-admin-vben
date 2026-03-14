@@ -18,12 +18,12 @@ const needCaptcha = ref(false);
 
 const MOCK_USER_OPTIONS: BasicOption[] = [
   {
-    label: 'Super',
-    value: 'vben',
-  },
-  {
     label: 'Admin',
     value: 'admin',
+  },
+  {
+    label: 'Super',
+    value: 'vben',
   },
   {
     label: 'User',
@@ -37,11 +37,12 @@ const formSchema = computed((): VbenFormSchema[] => {
       component: 'VbenSelect',
       componentProps: {
         options: MOCK_USER_OPTIONS,
-        placeholder: $t('authentication.selectAccount'),
+        placeholder: '请快速选择账户',
         allowClear: true,
       },
+      defaultValue: 'admin',
       fieldName: 'selectAccount',
-      label: $t('authentication.selectAccount'),
+      label: 'admin',
       rules: z.string().optional(),
     },
     {
@@ -52,6 +53,17 @@ const formSchema = computed((): VbenFormSchema[] => {
       },
       dependencies: {
         trigger(values, form) {
+          // 如果没有选择账号，默认选择第一个（Admin）
+          if (!values.selectAccount) {
+            const defaultUser = MOCK_USER_OPTIONS[0]!;
+            form.setValues({
+              password: '123456',
+              selectAccount: defaultUser.value,
+              username: defaultUser.value,
+            });
+            return;
+          }
+          // 原有逻辑：根据选择的账号填充表单
           if (values.selectAccount) {
             const findUser = MOCK_USER_OPTIONS.find(
               (item) => item.value === values.selectAccount,
@@ -99,6 +111,7 @@ const formSchema = computed((): VbenFormSchema[] => {
   <AuthenticationLogin
     :form-schema="formSchema"
     :loading="authStore.loginLoading"
+    :show-remember-me="false"
     @submit="authStore.authLogin"
   />
 </template>

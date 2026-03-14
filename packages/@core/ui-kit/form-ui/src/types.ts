@@ -122,7 +122,7 @@ export interface FormItemDependencies {
   /**
    * 任意触发都会执行
    */
-  trigger?: FormItemDependenciesCondition<void>;
+  trigger?: FormItemDependenciesCondition<unknown>;
   /**
    * 触发字段
    */
@@ -215,11 +215,11 @@ type RenderComponentContentType = (
 
 export type HandleSubmitFn = (
   values: Record<string, any>,
-) => Promise<void> | void;
+) => Promise<unknown> | void;
 
 export type HandleResetFn = (
   values: Record<string, any>,
-) => Promise<void> | void;
+) => Promise<unknown> | void;
 
 export type FieldMappingTime = [
   string,

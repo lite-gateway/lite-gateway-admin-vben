@@ -29,24 +29,28 @@ export const rateLimitApi = {
 
   // 添加限流规则
   addRateLimit: (data: RateLimitRule) => {
-    return requestClient.post<void>('/gateway/rate-limit', data);
+    return requestClient.post<unknown>('/gateway/rate-limit', data);
   },
 
   // 更新限流规则
   updateRateLimit: (id: number, data: RateLimitRule) => {
-    return requestClient.put<void>(`/gateway/rate-limit/${id}`, data);
+    return requestClient.put<unknown>(`/gateway/rate-limit/${id}`, data);
   },
 
   // 删除限流规则
   deleteRateLimit: (id: number) => {
-    return requestClient.delete<void>(`/gateway/rate-limit/${id}`);
+    return requestClient.delete<unknown>(`/gateway/rate-limit/${id}`);
   },
 
   // 修改限流规则状态
   updateRateLimitStatus: (id: number, status: number) => {
-    return requestClient.patch<void>(`/gateway/rate-limit/${id}/status`, null, {
-      params: { status },
-    });
+    return requestClient.patch<unknown>(
+      `/gateway/rate-limit/${id}/status`,
+      null,
+      {
+        params: { status },
+      },
+    );
   },
 
   // 获取路由的限流规则
@@ -65,7 +69,7 @@ export const rateLimitApi = {
 
   // 绑定路由到限流规则
   bindRoutes: (ruleId: string, data: BindRoutesRequest) => {
-    return requestClient.post<void>(
+    return requestClient.post<unknown>(
       `/gateway/rate-limit/${ruleId}/bind-routes`,
       data,
     );

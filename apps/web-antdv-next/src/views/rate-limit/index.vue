@@ -300,7 +300,7 @@ async function deleteRateLimit(id: number) {
 
     <Card class="rate-limit-table">
       <Table
-        :columns="columns"
+        :columns="columns as any"
         :data-source="rateLimits"
         :pagination="pagination"
         :loading="loading"
@@ -323,11 +323,14 @@ async function deleteRateLimit(id: number) {
               <Button
                 size="small"
                 type="primary"
-                @click="openEditModal(record)"
+                @click="openEditModal(record as RateLimitRule)"
               >
                 编辑
               </Button>
-              <Button size="small" @click="openBindRouteModal(record)">
+              <Button
+                size="small"
+                @click="openBindRouteModal(record as RateLimitRule)"
+              >
                 <template #icon>
                   <LinkOutlined />
                 </template>

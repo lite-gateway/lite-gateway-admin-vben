@@ -32,22 +32,22 @@ export const ipBlacklistApi = {
   addIpBlacklist: (
     data: Omit<IpBlacklist, 'createTime' | 'id' | 'updateTime'>,
   ) => {
-    return requestClient.post<void>('/gateway/ip-blacklist', data);
+    return requestClient.post<unknown>('/gateway/ip-blacklist', data);
   },
 
   // 更新IP黑名单
   updateIpBlacklist: (id: number, data: Partial<IpBlacklist>) => {
-    return requestClient.put<void>(`/gateway/ip-blacklist/${id}`, data);
+    return requestClient.put<unknown>(`/gateway/ip-blacklist/${id}`, data);
   },
 
   // 删除IP黑名单
   deleteIpBlacklist: (id: number) => {
-    return requestClient.delete<void>(`/gateway/ip-blacklist/${id}`);
+    return requestClient.delete<unknown>(`/gateway/ip-blacklist/${id}`);
   },
 
   // 批量删除IP黑名单
   batchDeleteIpBlacklist: (ids: number[]) => {
-    return requestClient.delete<void>('/gateway/ip-blacklist/batch', {
+    return requestClient.delete<unknown>('/gateway/ip-blacklist/batch', {
       params: { ids },
     });
   },

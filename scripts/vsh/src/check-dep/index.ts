@@ -110,7 +110,7 @@ function formatDepcheckResult(pkgName: string, unused: DepcheckResult): void {
  * 运行依赖检查
  * @param config - 配置选项
  */
-async function runDepcheck(config: DepcheckConfig = {}): Promise<void> {
+async function runDepcheck(config: DepcheckConfig = {}): Promise<unknown> {
   try {
     const finalConfig = {
       ...DEFAULT_CONFIG,

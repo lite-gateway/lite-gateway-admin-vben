@@ -16,7 +16,7 @@ export async function downloadFileFromUrl({
   fileName,
   source,
   target = '_blank',
-}: DownloadOptions): Promise<void> {
+}: DownloadOptions): Promise<unknown> {
   if (!source || typeof source !== 'string') {
     throw new Error('Invalid URL.');
   }

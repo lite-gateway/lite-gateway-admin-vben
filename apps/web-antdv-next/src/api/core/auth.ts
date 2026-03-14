@@ -54,7 +54,7 @@ export async function refreshTokenApi(refreshToken?: string) {
   if (!refreshToken) {
     const { useAccessStore } = await import('@vben/stores');
     const accessStore = useAccessStore();
-    refreshToken = accessStore.refreshToken;
+    refreshToken = accessStore.refreshToken || '';
   }
 
   if (!refreshToken) {

@@ -20,7 +20,7 @@ export const userApi = {
 
   // 登出
   logout: () => {
-    return requestClient.post<void>('/gateway/auth/logout');
+    return requestClient.post<unknown>('/gateway/auth/logout');
   },
 
   // 刷新token
@@ -59,29 +59,29 @@ export const userApi = {
 
   // 添加用户
   addUser: (data: SysUser) => {
-    return requestClient.post<void>('/gateway/user', data);
+    return requestClient.post<unknown>('/gateway/user', data);
   },
 
   // 更新用户
   updateUser: (id: number, data: SysUser) => {
-    return requestClient.put<void>(`/gateway/user/${id}`, data);
+    return requestClient.put<unknown>(`/gateway/user/${id}`, data);
   },
 
   // 删除用户
   deleteUser: (id: number) => {
-    return requestClient.delete<void>(`/gateway/user/${id}`);
+    return requestClient.delete<unknown>(`/gateway/user/${id}`);
   },
 
   // 修改用户状态
   updateUserStatus: (id: number, status: number) => {
-    return requestClient.patch<void>(`/gateway/user/${id}/status`, null, {
+    return requestClient.put<unknown>(`/gateway/user/${id}/status`, null, {
       params: { status },
     });
   },
 
   // 重置用户密码
   resetPassword: (id: number, password: string) => {
-    return requestClient.post<void>('/gateway/user/reset-password', {
+    return requestClient.post<unknown>('/gateway/user/reset-password', {
       id,
       password,
     });

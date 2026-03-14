@@ -32,29 +32,29 @@ export const routeApi = {
 
   // 添加路由 - POST /gateway/route
   addRoute: (data: RouteDTO) => {
-    return requestClient.post<void>('/gateway/route', data);
+    return requestClient.post<unknown>('/gateway/route', data);
   },
 
   // 更新路由 - PUT /gateway/route/{id}
   updateRoute: (id: number | string, data: RouteDTO) => {
-    return requestClient.put<void>(`/gateway/route/${id}`, data);
+    return requestClient.put<unknown>(`/gateway/route/${id}`, data);
   },
 
   // 删除路由 - DELETE /gateway/route/{id}
   deleteRoute: (id: number | string) => {
-    return requestClient.delete<void>(`/gateway/route/${id}`);
+    return requestClient.delete<unknown>(`/gateway/route/${id}`);
   },
 
   // 修改路由状态 - PATCH /gateway/route/{id}/status
   updateRouteStatus: (id: number | string, status: string) => {
-    return requestClient.patch<void>(`/gateway/route/${id}/status`, null, {
+    return requestClient.patch<unknown>(`/gateway/route/${id}/status`, null, {
       params: { status },
     });
   },
 
   // 刷新配置（重新加载网关路由配置）- POST /gateway/route/reload
   reloadConfig: () => {
-    return requestClient.post<void>('/gateway/route/reload');
+    return requestClient.post<unknown>('/gateway/route/reload');
   },
 
   // ==================== 实例管理接口 ====================
@@ -76,12 +76,15 @@ export const routeApi = {
 
   // 更新实例权重 - POST /gateway/route/instances/weight
   updateInstanceWeight: (data: InstanceDTO) => {
-    return requestClient.post<void>('/gateway/route/instances/weight', data);
+    return requestClient.post<unknown>('/gateway/route/instances/weight', data);
   },
 
   // 更新实例启用状态（上下线）- POST /gateway/route/instances/enabled
   updateInstanceEnabled: (data: InstanceDTO) => {
-    return requestClient.post<void>('/gateway/route/instances/enabled', data);
+    return requestClient.post<unknown>(
+      '/gateway/route/instances/enabled',
+      data,
+    );
   },
 
   // ==================== 接口管理接口 ====================

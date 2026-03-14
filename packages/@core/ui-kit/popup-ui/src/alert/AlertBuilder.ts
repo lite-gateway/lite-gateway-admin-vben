@@ -16,22 +16,22 @@ const alerts = ref<Array<{ container: HTMLElement; instance: Component }>>([]);
 
 const { $t } = useSimpleLocale();
 
-export function vbenAlert(options: AlertProps): Promise<void>;
+export function vbenAlert(options: AlertProps): Promise<unknown>;
 export function vbenAlert(
   message: string,
   options?: Partial<AlertProps>,
-): Promise<void>;
+): Promise<unknown>;
 export function vbenAlert(
   message: string,
   title?: string,
   options?: Partial<AlertProps>,
-): Promise<void>;
+): Promise<unknown>;
 
 export function vbenAlert(
   arg0: AlertProps | string,
   arg1?: Partial<AlertProps> | string,
   arg2?: Partial<AlertProps>,
-): Promise<void> {
+): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const options: AlertProps = isString(arg0)
       ? {
@@ -95,22 +95,22 @@ export function vbenAlert(
   });
 }
 
-export function vbenConfirm(options: AlertProps): Promise<void>;
+export function vbenConfirm(options: AlertProps): Promise<unknown>;
 export function vbenConfirm(
   message: string,
   options?: Partial<AlertProps>,
-): Promise<void>;
+): Promise<unknown>;
 export function vbenConfirm(
   message: string,
   title?: string,
   options?: Partial<AlertProps>,
-): Promise<void>;
+): Promise<unknown>;
 
 export function vbenConfirm(
   arg0: AlertProps | string,
   arg1?: Partial<AlertProps> | string,
   arg2?: Partial<AlertProps>,
-): Promise<void> {
+): Promise<unknown> {
   const defaultProps: Partial<AlertProps> = {
     showCancel: true,
   };

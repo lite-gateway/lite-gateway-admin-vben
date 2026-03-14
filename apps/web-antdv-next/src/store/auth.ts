@@ -27,7 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
    */
   async function authLogin(
     params: Recordable<any>,
-    onSuccess?: () => Promise<void> | void,
+    onSuccess?: () => Promise<unknown> | void,
   ) {
     // 异步处理用户登录操作并获取完整登录响应
     let userInfo: null | UserInfo = null;

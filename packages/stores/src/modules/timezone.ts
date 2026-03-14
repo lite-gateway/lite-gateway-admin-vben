@@ -16,7 +16,7 @@ interface TimezoneHandler {
       value: string;
     }[]
   >;
-  setTimezone?: (timezone: string) => Promise<void>;
+  setTimezone?: (timezone: string) => Promise<unknown>;
 }
 
 /**

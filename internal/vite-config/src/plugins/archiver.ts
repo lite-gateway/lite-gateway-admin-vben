@@ -46,7 +46,7 @@ export const viteArchiverPlugin = (
 async function zipFolder(
   folderPath: string,
   outputPath: string,
-): Promise<void> {
+): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const output = fs.createWriteStream(outputPath);
     const archive = archiver('zip', {

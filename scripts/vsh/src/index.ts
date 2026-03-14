@@ -21,7 +21,7 @@ const COMMAND_DESCRIPTIONS = {
 /**
  * Initialize and run the CLI
  */
-async function main(): Promise<void> {
+async function main(): Promise<unknown> {
   try {
     const vsh = cac('vsh');
 

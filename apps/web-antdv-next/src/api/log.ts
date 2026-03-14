@@ -48,7 +48,7 @@ export const logApi = {
 
   // 清理日志
   cleanLogs: (days?: number) => {
-    return requestClient.delete<void>('/gateway/log/clean', {
+    return requestClient.delete<unknown>('/gateway/log/clean', {
       params: { days: days || 7 },
     });
   },

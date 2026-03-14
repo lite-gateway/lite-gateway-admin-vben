@@ -3,7 +3,7 @@
  * @param src js文件地址
  */
 function loadScript(src: string) {
-  return new Promise<void>((resolve, reject) => {
+  return new Promise<unknown>((resolve, reject) => {
     if (document.querySelector(`script[src="${src}"]`)) {
       // 如果已经加载过，直接 resolve
       return resolve();

@@ -554,7 +554,7 @@ const getCropImage = async (
   }
 
   // 等待临时图片加载完成
-  await new Promise<void>((resolve, reject) => {
+  await new Promise<unknown>((resolve, reject) => {
     const timeout = setTimeout(() => {
       tempImg.removeEventListener('load', handleLoad);
       tempImg.removeEventListener('error', handleError);

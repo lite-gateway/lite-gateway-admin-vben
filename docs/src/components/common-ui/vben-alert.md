@@ -130,16 +130,16 @@ export type PromptProps<T = any> = {
  * alert和confirm的函数签名相同。
  * confirm默认会显示取消按钮，而alert默认只有一个按钮
  *  */
-export function alert(options: AlertProps): Promise<void>;
+export function alert(options: AlertProps): Promise<unknown>;
 export function alert(
   message: string,
   options?: Partial<AlertProps>,
-): Promise<void>;
+): Promise<unknown>;
 export function alert(
   message: string,
   title?: string,
   options?: Partial<AlertProps>,
-): Promise<void>;
+): Promise<unknown>;
 
 /**
  * 弹出输入框的函数签名。

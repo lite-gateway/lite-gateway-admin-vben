@@ -44,6 +44,14 @@ export interface RouteVO {
   filterRateLimiterName?: string;
   /** 限流规则ID，关联 rate_limit_rule 表 */
   rateLimitRuleId?: string;
+  /** 关联服务ID */
+  serviceId?: number;
+  /** 关联服务名称（用于展示） */
+  serviceName?: string;
+  /** 关联熔断规则ID */
+  circuitBreakerRuleId?: string;
+  /** 关联灰度规则ID */
+  canaryRuleId?: string;
   status: string;
   createBy?: string;
   createTime?: string;
@@ -71,6 +79,12 @@ export interface RouteDTO {
   burstCapacity?: number;
   /** 限流规则ID，关联 rate_limit_rule 表 */
   rateLimitRuleId?: string;
+  /** 关联服务ID */
+  serviceId?: number;
+  /** 关联熔断规则ID */
+  circuitBreakerRuleId?: string;
+  /** 关联灰度规则ID */
+  canaryRuleId?: string;
   status?: string;
   requestParameter?: string;
   rewritePath?: string;
@@ -340,4 +354,124 @@ export interface IpBlacklist {
   ip: string;
   description?: string;
   createTime?: string;
+}
+
+// ==================== 功能配置相关类型 ====================
+
+// 功能配置类型
+export interface FeatureConfig {
+  id?: number;
+  featureCode: string;
+  featureName: string;
+  enabled: boolean;
+  configJson?: string;
+  priority?: number;
+  routePatterns?: string;
+  description?: string;
+  createTime?: string;
+  updateTime?: string;
+}
+
+// 熔断规则类型
+export interface CircuitBreakerRule {
+  id?: number;
+  ruleId?: string;
+  ruleName: string;
+  routeId?: string;
+  failureRateThreshold?: number;
+  waitDurationInOpenState?: number;
+  permittedNumberOfCallsInHalfOpenState?: number;
+  slidingWindowSize?: number;
+  minimumNumberOfCalls?: number;
+  slowCallRateThreshold?: number;
+  slowCallDurationThreshold?: number;
+  timeoutDuration?: number;
+  enabled: boolean;
+  createTime?: string;
+  updateTime?: string;
+}
+
+// 灰度规则类型
+export interface CanaryRule {
+  id?: number;
+  ruleId?: string;
+  ruleName: string;
+  routeId?: string;
+  canaryWeight?: number;
+  canaryVersion?: string;
+  stableVersion?: string;
+  matchType?: string;
+  matchConfig?: string;
+  headerName?: string;
+  headerValue?: string;
+  cookieName?: string;
+  queryParam?: string;
+  enabled: boolean;
+  createTime?: string;
+  updateTime?: string;
+}
+
+// ==================== 服务管理相关类型 ====================
+
+// 服务信息类型
+export interface ServiceInfo {
+  id?: number;
+  serviceName: string;
+  namespaceId?: string;
+  groupName?: string;
+  displayName?: string;
+  description?: string;
+  protocol?: string;
+  basePath?: string;
+  swaggerUrl?: string;
+  instanceCount?: number;
+  healthyInstanceCount?: number;
+  status?: number;
+  syncedFromNacos?: boolean;
+  lastSyncTime?: string;
+  metadata?: string;
+  createTime?: string;
+  updateTime?: string;
+}
+
+// 服务实例类型
+export interface ServiceInstance {
+  id?: number;
+  serviceId?: number;
+  serviceName?: string;
+  instanceId?: string;
+  ip: string;
+  port: number;
+  weight?: number;
+  healthy?: boolean;
+  enabled?: boolean;
+  ephemeral?: boolean;
+  clusterName?: string;
+  metadata?: string;
+  lastBeatTime?: string;
+  createTime?: string;
+  updateTime?: string;
+}
+
+// ==================== API管理相关类型 ====================
+
+// API信息类型
+export interface ApiInfo {
+  id?: number;
+  path: string;
+  method: string;
+  serviceId?: number;
+  serviceName?: string;
+  version?: string;
+  title?: string;
+  description?: string;
+  status?: number;
+  requireAuth?: boolean;
+  requestParams?: string;
+  responseParams?: string;
+  routeId?: number;
+  swaggerSource?: string;
+  tags?: string;
+  createTime?: string;
+  updateTime?: string;
 }

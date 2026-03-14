@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { WhiteList } from '@/types/api';
-import type { UploadProps } from 'antdv-next';
+import type {
+  TableColumnsType,
+  TableRowSelection,
+  UploadProps,
+} from 'antdv-next';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 
@@ -24,6 +28,7 @@ import {
   Select,
   Space,
   Table,
+  TextArea,
 } from 'antdv-next';
 
 const loading = ref(false);
@@ -72,7 +77,7 @@ const batchImportType = ref<'file' | 'text'>('text');
 const batchImportText = ref('');
 const fileList = ref<any[]>([]);
 
-const columns = [
+const columns: TableColumnsType<WhiteList> = [
   { title: 'ID', dataIndex: 'id', key: 'id', width: 80 },
   { title: '路径', dataIndex: 'path', key: 'path' },
   {
@@ -90,10 +95,10 @@ const columns = [
   },
 ];
 
-const rowSelection = computed(() => ({
+const rowSelection = computed<TableRowSelection<WhiteList>>(() => ({
   selectedRowKeys: selectedRowKeys.value,
-  onChange: (keys: number[]) => {
-    selectedRowKeys.value = keys;
+  onChange: (keys) => {
+    selectedRowKeys.value = keys as number[];
   },
 }));
 
@@ -230,7 +235,7 @@ function closeBatchModal() {
 }
 
 async function handleBatchImport() {
-  let paths: string[] = [];
+  let paths: string[];
 
   if (batchImportType.value === 'text') {
     if (!batchImportText.value.trim()) {
@@ -285,6 +290,7 @@ function exportData() {
     item.createTime || '',
   ]);
 
+  // cspell:disable-next-line
   let csvContent = '\uFEFF';
   csvContent += `${headers.join(',')}\n`;
   rows.forEach((row) => {
@@ -347,12 +353,12 @@ function exportData() {
 
     <Card class="whitelist-table">
       <Table
-        :columns="columns"
+        :columns="columns as any"
         :data-source="whitelist"
         :pagination="pagination"
         :loading="loading"
         row-key="id"
-        :row-selection="rowSelection"
+        :row-selection="rowSelection as any"
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'action'">
@@ -360,11 +366,15 @@ function exportData() {
               <Button
                 size="small"
                 type="primary"
-                @click="openEditModal(record)"
+                @click="openEditModal(record as WhiteList)"
               >
                 编辑
               </Button>
-              <Button size="small" danger @click="deleteItem(record.id)">
+              <Button
+                size="small"
+                danger
+                @click="deleteItem((record as WhiteList).id)"
+              >
                 删除
               </Button>
             </Space>
@@ -372,7 +382,9 @@ function exportData() {
         </template>
       </Table>
       <div v-if="selectedRowKeys.length > 0" class="batch-actions">
-        <span class="selected-count">已选择 {{ selectedRowKeys.length }} 项</span>
+        <span class="selected-count">
+          已选择 {{ selectedRowKeys.length }} 项
+        </span>
         <Button danger @click="batchDelete">批量删除</Button>
       </div>
     </Card>
@@ -404,7 +416,7 @@ function exportData() {
           <div class="form-help">选择路径匹配方式</div>
         </FormItem>
         <FormItem label="描述">
-          <Input.TextArea
+          <TextArea
             v-model:value="form.description"
             :rows="3"
             placeholder="请输入描述信息"
@@ -432,7 +444,7 @@ function exportData() {
           label="路径列表"
           :required="true"
         >
-          <Input.TextArea
+          <TextArea
             v-model:value="batchImportText"
             :rows="6"
             placeholder="每行一个路径&#10;例如：&#10;/api/auth/login&#10;/api/public/**&#10;/health"
@@ -447,7 +459,7 @@ function exportData() {
           >
             <Button>
               <template #icon>
-                <Upload />
+                <UploadOutlined />
               </template>
               选择文件
             </Button>

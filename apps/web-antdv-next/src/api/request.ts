@@ -13,9 +13,8 @@ import {
 } from '@vben/request';
 import { useAccessStore } from '@vben/stores';
 
-import { message } from 'antdv-next';
-
 import { useAuthStore } from '@/store';
+import { message } from 'antdv-next';
 
 import { refreshTokenApi } from './core';
 
@@ -50,7 +49,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
    */
   async function doRefreshToken() {
     const accessStore = useAccessStore();
-    const resp = await refreshTokenApi(accessStore.refreshToken);
+    const resp = await refreshTokenApi(accessStore.refreshToken || '');
 
     // 更新accessToken和refreshToken
     accessStore.setAccessToken(resp.accessToken);
