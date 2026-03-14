@@ -6,6 +6,9 @@ settings:
 
 catalogs:
   default:
+    '@antdv-next/icons':
+      specifier: ^1.0.4
+      version: 1.0.4
     '@changesets/changelog-github':
       specifier: ^0.6.0
       version: 0.6.0
@@ -574,6 +577,9 @@ importers:
 
   apps/web-antdv-next:
     dependencies:
+      '@antdv-next/icons':
+        specifier: 'catalog:'
+        version: 1.0.4(vue@3.5.29(typescript@5.9.3))
       '@vben/access':
         specifier: workspace:*
         version: link:../../packages/effects/access

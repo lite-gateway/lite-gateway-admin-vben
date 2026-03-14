@@ -3,9 +3,8 @@ import type { SysUser, UserQuery } from '@/types/api';
 
 import { onMounted, reactive, ref } from 'vue';
 
-import { Plus, Search } from '@vben/icons';
-
 import { userApi } from '@/api';
+import { PlusOutlined, SearchOutlined } from '@antdv-next/icons';
 import {
   Button,
   Card,
@@ -221,7 +220,7 @@ function handleCancelResetPassword() {
       <h1>{{ $t('page.system.user.title') }}</h1>
       <Button type="primary" @click="openAddModal">
         <template #icon>
-          <Plus />
+          <PlusOutlined />
         </template>
         新增用户
       </Button>
@@ -255,7 +254,7 @@ function handleCancelResetPassword() {
         <FormItem>
           <Button type="primary" @click="search">
             <template #icon>
-              <Search />
+              <SearchOutlined />
             </template>
             搜索
           </Button>

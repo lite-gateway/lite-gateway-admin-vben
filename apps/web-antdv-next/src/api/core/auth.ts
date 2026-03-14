@@ -1,6 +1,6 @@
-import { baseRequestClient, requestClient } from '#/api/request';
+import type { LoginParams, LoginResult } from '@/types/api';
 
-import type { LoginParams, LoginResult } from '#/types/api';
+import { baseRequestClient, requestClient } from '@/api/request';
 
 export namespace AuthApi {
   /** 登录接口参数 */
@@ -19,15 +19,15 @@ export namespace AuthApi {
     tokenType: string;
     expiresIn: number;
     userInfo: {
+      avatar?: string;
+      email?: string;
+      nickname?: string;
+      permissions: string[];
+      phone?: string;
+      realName?: string;
+      roles: string[];
       userId: number;
       username: string;
-      nickname?: string;
-      realName?: string;
-      email?: string;
-      phone?: string;
-      avatar?: string;
-      roles: string[];
-      permissions: string[];
     };
   }
 
@@ -42,7 +42,7 @@ export namespace AuthApi {
 /**
  * 登录
  */
-export async function loginApi(data: LoginParams | AuthApi.LoginParams) {
+export async function loginApi(data: AuthApi.LoginParams | LoginParams) {
   return requestClient.post<LoginResult>('/gateway/auth/login', data);
 }
 
@@ -64,11 +64,15 @@ export async function refreshTokenApi(refreshToken?: string) {
   // 发送refreshToken到请求体
   // 使用requestClient以便使用响应拦截器处理响应格式
   // 标记为刷新token请求，避免触发token刷新逻辑
-  return requestClient.post<AuthApi.LoginResult>('/gateway/auth/refresh', {
-    refreshToken,
-  }, {
-    __isRetryRequest: true, // 标记为刷新token请求，避免循环
-  } as any);
+  return requestClient.post<AuthApi.LoginResult>(
+    '/gateway/auth/refresh',
+    {
+      refreshToken,
+    },
+    {
+      __isRetryRequest: true, // 标记为刷新token请求，避免循环
+    } as any,
+  );
 }
 
 /**

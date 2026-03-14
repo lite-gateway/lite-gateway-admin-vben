@@ -10,8 +10,8 @@ import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores';
 import { notification } from 'antdv-next';
 import { defineStore } from 'pinia';
 
-import { getAccessCodesApi, getUserInfoApi, loginApi, logoutApi } from '#/api';
-import { $t } from '#/locales';
+import { getAccessCodesApi, getUserInfoApi, loginApi, logoutApi } from '@/api';
+import { $t } from '@/locales';
 
 export const useAuthStore = defineStore('auth', () => {
   const accessStore = useAccessStore();

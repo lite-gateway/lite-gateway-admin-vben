@@ -15,7 +15,7 @@ import { useAccessStore } from '@vben/stores';
 
 import { message } from 'antdv-next';
 
-import { useAuthStore } from '#/store';
+import { useAuthStore } from '@/store';
 
 import { refreshTokenApi } from './core';
 
@@ -51,13 +51,13 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   async function doRefreshToken() {
     const accessStore = useAccessStore();
     const resp = await refreshTokenApi(accessStore.refreshToken);
-    
+
     // 更新accessToken和refreshToken
     accessStore.setAccessToken(resp.accessToken);
     if (resp.refreshToken) {
       accessStore.setRefreshToken(resp.refreshToken);
     }
-    
+
     return resp.accessToken;
   }
 
@@ -92,39 +92,39 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       // 检查响应数据中的业务错误码
       const responseData = response?.data ?? {};
       const errorCode = responseData?.code;
-      
+
       // 如果响应成功（code为00000），直接返回
       if (errorCode === '00000' || !errorCode) {
         return response;
       }
-      
+
       // 检查是否是token过期相关的错误码
       // A0230: 用户登录已过期
       // A0231: 用户未登录/认证令牌无效
       // B0001: 系统执行出错（只有当错误消息明确表示token过期时才视为token过期）
-      const errorMessage = typeof responseData?.message === 'string' ? responseData.message : '';
-      const isTokenExpiredError = 
-        errorCode === 'A0230' ||  // 用户登录已过期
-        errorCode === 'A0231' ||  // 用户未登录/认证令牌无效
+      const errorMessage =
+        typeof responseData?.message === 'string' ? responseData.message : '';
+      const isTokenExpiredError =
+        errorCode === 'A0230' || // 用户登录已过期
+        errorCode === 'A0231' || // 用户未登录/认证令牌无效
         errorCode === '401' ||
-        (errorCode === 'B0001' && errorMessage && (
-          errorMessage.includes('过期') || 
-          errorMessage.includes('expired') ||
-          errorMessage.includes('JWT expired') ||
-          errorMessage.includes('登录已过期') ||
-          errorMessage.includes('认证令牌无效') ||
-          errorMessage.includes('未提供认证令牌') ||
-          errorMessage.includes('Token expired')
-        )) ||
-        (errorMessage && (
-          errorMessage.includes('过期') || 
-          errorMessage.includes('expired') ||
-          errorMessage.includes('JWT expired') ||
-          errorMessage.includes('登录已过期') ||
-          errorMessage.includes('认证令牌无效') ||
-          errorMessage.includes('未提供认证令牌') ||
-          errorMessage.includes('Token expired')
-        ));
+        (errorCode === 'B0001' &&
+          errorMessage &&
+          (errorMessage.includes('过期') ||
+            errorMessage.includes('expired') ||
+            errorMessage.includes('JWT expired') ||
+            errorMessage.includes('登录已过期') ||
+            errorMessage.includes('认证令牌无效') ||
+            errorMessage.includes('未提供认证令牌') ||
+            errorMessage.includes('Token expired'))) ||
+        (errorMessage &&
+          (errorMessage.includes('过期') ||
+            errorMessage.includes('expired') ||
+            errorMessage.includes('JWT expired') ||
+            errorMessage.includes('登录已过期') ||
+            errorMessage.includes('认证令牌无效') ||
+            errorMessage.includes('未提供认证令牌') ||
+            errorMessage.includes('Token expired')));
 
       // 如果是token过期错误，抛出特殊错误以便后续拦截器处理
       if (isTokenExpiredError) {
@@ -137,42 +137,42 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
         error.config = response.config;
         throw error;
       }
-      
+
       return response;
     },
     rejected: async (error) => {
       const { config, response } = error;
       const responseData = response?.data ?? {};
       const errorCode = responseData?.code;
-      
+
       // 检查是否是token过期相关的错误码
       // A0230: 用户登录已过期
       // A0231: 用户未登录/认证令牌无效
       // B0001: 系统执行出错（只有当错误消息明确表示token过期时才视为token过期）
-      const errorMessage = typeof responseData?.message === 'string' ? responseData.message : '';
-      const isTokenExpiredError = 
-        errorCode === 'A0230' ||  // 用户登录已过期
-        errorCode === 'A0231' ||  // 用户未登录/认证令牌无效
+      const errorMessage =
+        typeof responseData?.message === 'string' ? responseData.message : '';
+      const isTokenExpiredError =
+        errorCode === 'A0230' || // 用户登录已过期
+        errorCode === 'A0231' || // 用户未登录/认证令牌无效
         errorCode === '401' ||
         response?.status === 401 ||
-        (errorCode === 'B0001' && errorMessage && (
-          errorMessage.includes('过期') || 
-          errorMessage.includes('expired') ||
-          errorMessage.includes('JWT expired') ||
-          errorMessage.includes('登录已过期') ||
-          errorMessage.includes('认证令牌无效') ||
-          errorMessage.includes('未提供认证令牌') ||
-          errorMessage.includes('Token expired')
-        )) ||
-        (errorMessage && (
-          errorMessage.includes('过期') || 
-          errorMessage.includes('expired') ||
-          errorMessage.includes('JWT expired') ||
-          errorMessage.includes('登录已过期') ||
-          errorMessage.includes('认证令牌无效') ||
-          errorMessage.includes('未提供认证令牌') ||
-          errorMessage.includes('Token expired')
-        ));
+        (errorCode === 'B0001' &&
+          errorMessage &&
+          (errorMessage.includes('过期') ||
+            errorMessage.includes('expired') ||
+            errorMessage.includes('JWT expired') ||
+            errorMessage.includes('登录已过期') ||
+            errorMessage.includes('认证令牌无效') ||
+            errorMessage.includes('未提供认证令牌') ||
+            errorMessage.includes('Token expired'))) ||
+        (errorMessage &&
+          (errorMessage.includes('过期') ||
+            errorMessage.includes('expired') ||
+            errorMessage.includes('JWT expired') ||
+            errorMessage.includes('登录已过期') ||
+            errorMessage.includes('认证令牌无效') ||
+            errorMessage.includes('未提供认证令牌') ||
+            errorMessage.includes('Token expired')));
 
       // 如果是token过期错误，且不是刷新token的请求，尝试刷新token
       if (isTokenExpiredError && config && !config.__isRetryRequest) {
@@ -186,8 +186,13 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
             const newToken = await doRefreshToken();
 
             // 处理队列中的请求
-            if (client.refreshTokenQueue && client.refreshTokenQueue.length > 0) {
-              client.refreshTokenQueue.forEach((callback) => callback(newToken));
+            if (
+              client.refreshTokenQueue &&
+              client.refreshTokenQueue.length > 0
+            ) {
+              client.refreshTokenQueue.forEach((callback) =>
+                callback(newToken),
+              );
               client.refreshTokenQueue = [];
             }
 
@@ -217,7 +222,8 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
               if (newToken) {
                 config.headers = config.headers || {};
                 config.headers.Authorization = formatToken(newToken);
-                client.request(config.url || '', { ...config })
+                client
+                  .request(config.url || '', { ...config })
                   .then(resolve)
                   .catch(reject);
               } else {

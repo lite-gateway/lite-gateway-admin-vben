@@ -1,6 +1,6 @@
-import type { UserInfo as ApiUserInfo } from '#/types/api';
+import type { UserInfo as ApiUserInfo } from '@/types/api';
 
-import { requestClient } from '#/api/request';
+import { requestClient } from '@/api/request';
 
 /**
  * 获取用户信息

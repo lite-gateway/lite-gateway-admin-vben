@@ -4,6 +4,9 @@
   "language": "en,en-US",
   "allowCompoundWords": true,
   "words": [
+    "BOM",
+    "FEFF",
+    "Nacos",
     "acmr",
     "antd",
     "antdv",

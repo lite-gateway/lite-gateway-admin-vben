@@ -11,8 +11,8 @@ import {
 } from '@vben/constants';
 import { SvgAntdvLogoIcon, SvgTDesignIcon } from '@vben/icons';
 
-import { IFrameView } from '#/layouts';
-import { $t } from '#/locales';
+import { IFrameView } from '@/layouts';
+import { $t } from '@/locales';
 
 const routes: RouteRecordRaw[] = [
   {

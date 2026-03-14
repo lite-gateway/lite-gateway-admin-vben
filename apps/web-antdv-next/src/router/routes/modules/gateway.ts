@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router';
 
-import { $t } from '#/locales';
+import { $t } from '@/locales';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -46,6 +46,37 @@ const routes: RouteRecordRaw[] = [
     },
     name: 'Log',
     path: '/log',
+  },
+  {
+    meta: {
+      icon: 'SecurityScanOutlined',
+      order: 450,
+      title: '安全管理',
+    },
+    name: 'Security',
+    path: '/security',
+    children: [
+      {
+        component: () => import('#/views/security/ip-blacklist.vue'),
+        meta: {
+          icon: 'StopOutlined',
+          keepAlive: true,
+          title: 'IP黑名单',
+        },
+        name: 'IpBlacklist',
+        path: 'ip-blacklist',
+      },
+      {
+        component: () => import('#/views/security/whitelist.vue'),
+        meta: {
+          icon: 'SafetyCertificateOutlined',
+          keepAlive: true,
+          title: '白名单',
+        },
+        name: 'Whitelist',
+        path: 'whitelist',
+      },
+    ],
   },
   {
     meta: {

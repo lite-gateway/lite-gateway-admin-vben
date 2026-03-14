@@ -1,22 +1,26 @@
+import { resolve } from 'node:path';
+
 import { defineConfig } from '@vben/vite-config';
-import { resolve } from 'path';
 
 export default defineConfig(async () => {
   return {
-    application: {},
+    application: {
+      // 禁用 Nitro Mock 服务器，使用真实后端接口
+      nitroMock: false,
+    },
     vite: {
       resolve: {
         alias: {
-          '@': resolve(__dirname, './src'),
+          '@': resolve(import.meta.dirname, './src'),
+          '#': resolve(import.meta.dirname, './src'),
         },
       },
       server: {
         proxy: {
           '/api': {
             changeOrigin: true,
-            rewrite: (path) => path.replace(/^\/api/, ''),
-            // mock代理目标地址
-            target: 'http://localhost:5320/api',
+            // 代理到真实后端服务
+            target: 'http://localhost:8080',
             ws: true,
           },
         },

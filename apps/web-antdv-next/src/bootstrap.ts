@@ -9,7 +9,7 @@ import '@vben/styles/antdv-next';
 
 import { useTitle } from '@vueuse/core';
 
-import { $t, setupI18n } from '#/locales';
+import { $t, setupI18n } from '@/locales';
 
 import { initComponentAdapter } from './adapter/component';
 import { initSetupVbenForm } from './adapter/form';

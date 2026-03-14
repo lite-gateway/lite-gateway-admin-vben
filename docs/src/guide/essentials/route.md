@@ -62,7 +62,7 @@ import type { RouteRecordRaw } from 'vue-router';
 
 import { VBEN_LOGO_URL } from '@vben/constants';
 
-import { $t } from '#/locales';
+import { $t } from '@/locales';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -110,7 +110,7 @@ export default routes;
 ```ts
 import type { RouteRecordRaw } from 'vue-router';
 
-import { $t } from '#/locales';
+import { $t } from '@/locales';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -233,7 +233,7 @@ import type { RouteRecordRaw } from 'vue-router';
 
 import { VBEN_LOGO_URL } from '@vben/constants';
 
-import { $t } from '#/locales';
+import { $t } from '@/locales';
 
 const routes: RouteRecordRaw[] = [
   {

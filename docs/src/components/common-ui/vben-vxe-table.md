@@ -212,7 +212,7 @@ const [Grid] = useVbenVxeGrid({
 
 ```vue
 <script setup lang="ts">
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid } from '@/adapter/vxe-table';
 
 // Grid 为表格组件
 // gridApi 为表格的方法

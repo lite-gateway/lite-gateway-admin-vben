@@ -6,7 +6,7 @@ import { preferences, usePreferences } from '@vben/preferences';
 
 import { App, ConfigProvider, theme } from 'antdv-next';
 
-import { antdLocale } from '#/locales';
+import { antdLocale } from '@/locales';
 
 defineOptions({ name: 'App' });
 
