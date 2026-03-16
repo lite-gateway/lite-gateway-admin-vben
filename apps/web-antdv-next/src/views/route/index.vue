@@ -444,7 +444,19 @@ async function reloadConfig() {
             <Space>
               <Button
                 size="small"
+                @click="router.push(`/traffic/routes/canvas/${record.id}`)"
+              >
+                路由画布
+              </Button>
+              <Button
+                size="small"
                 type="primary"
+                @click="router.push(`/traffic/route/${record.id}`)"
+              >
+                配置
+              </Button>
+              <Button
+                size="small"
                 @click="openEditModal(record)"
               >
                 编辑

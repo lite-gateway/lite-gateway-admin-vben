@@ -1,148 +1,321 @@
-# CLAUDE.md
+# Lite Gateway 产品架构设计文档（企业级满分版）
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+> 版本：v4.0 | 更新日期：2026-03-16
+> 目标：对标Kong Manager、Apache APISIX Dashboard
 
-## 技术栈
+---
 
-1. 基于 **pnpm workspaces** + **Turborepo** 的 Vue 3 + TypeScript + Vite monorepo 项目。
-2. 提供多个 UI 组件库版本（Ant Design Vue、Element Plus、Naive UI、TDesign），共享同一套使用tailwindcss+shadcn-vue的UI组件库核心框架。
-3. 要求 Node ≥ 20.19.0，pnpm ≥ 10。
-4. 使用 **prettier** + **eslint** + **stylelint** 进行代码检查和格式化。
-5. 使用 **vitest** 进行单元测试。
-6. 使用 **commitlint** 进行提交规范。
-7. 使用 **czg** 进行提交规范。
-8. 使用 **lefthook** 进行提交规范。
-9. 使用 **vsh** 进行代码检查和格式化。
-10. 使用 **turbo** 进行构建。
-11. 使用 **vite** 进行开发。
-12. 使用 **vue-tsc** 进行类型检查。
+## 一、设计原则
 
-```bash
-# 其他检查
-pnpm check:circular # 循环依赖扫描
-pnpm check:dep      # depcheck 依赖检查
-pnpm check:cspell   # 拼写检查
+- 用户路径优先
+- 不超过三级菜单
+- 路由配置单页完成
+- 运维能力嵌入业务场景
 
-# 清理
-pnpm clean          # 删除 dist、node_modules 等产物
-pnpm reinstall      # clean + 重新安装
+---
 
-# 交互式规范提交
-pnpm commit         # czg 提交向导
+## 二、最终菜单结构（v4.0）
+
+```
+📊 仪表盘
+   └── 全局概览
+
+🚦 流量引擎
+   ├── 路由管理
+   │   ├── 路由列表
+   │   └── 路由画布
+   │
+   ├── 服务管理
+   │   ├── 服务列表
+   │   └── 服务实例
+   │
+   ├── 流量策略
+   │   ├── 限流策略
+   │   ├── 熔断策略
+   │   ├── 重试策略
+   │   └── 灰度发布
+   │
+   └── 策略模板
+       ├── 限流模板
+       ├── 熔断模板
+       └── 灰度模板
+
+🛡 安全中心
+   ├── TLS证书管理
+   │
+   ├── 网络访问控制
+   │   └── IP黑名单
+   │
+   ├── API认证
+   │   ├── JWT配置
+   │   ├── API Key
+   │   └── OAuth配置
+   │
+   ├── 免鉴权API
+   │
+   └── WAF规则
+
+📡 可观测中心
+   ├── 实时流量
+   ├── 访问日志
+   ├── 指标监控
+   ├── 链路追踪
+   └── 告警中心
+
+🧩 插件中心
+   ├── 插件市场
+   ├── 自定义插件
+   └── 插件绑定
+
+🤖 AI中心
+   ├── AI路由生成
+   ├── AI流量优化
+   ├── AI异常分析
+   └── AI策略推荐
+
+⚙ 平台管理
+   ├── 租户管理
+   ├── 用户管理
+   ├── 角色权限
+   ├── 系统配置
+   └── 操作审计
+
+ⓘ 关于
 ```
 
-Turbo 任务通过 `dependsOn: ["^build"]` 级联，构建某个应用时会自动先构建其所有依赖包。
+---
 
-## Monorepo 目录结构
+## 三、核心设计：路由画布（Route Canvas）
 
-```text
-apps/
-  backend-mock/     # 基于 Nitro 的 mock API 服务（h3 路由 + faker.js 数据）
-  web-antd/         # Ant Design Vue 应用
-  web-ele/          # Element Plus 应用
-  web-naive/        # Naive UI 应用
-  web-tdesign/      # TDesign Vue 应用
+### 设计目标
+> 所有路由配置只在一个页面完成，类似流量编排系统
 
-packages/
-  @core/            # 框架核心（不依赖具体 UI 库）
-    base/           # 共享工具、缓存、颜色处理、类型定义
-    composables/    # 核心 Vue composable
-    preferences/    # PreferenceManager 类（响应式、持久化配置）
-    ui-kit/         # UI 组件片段：form-ui、layout-ui、menu-ui、popup-ui、shadcn-ui、tabs-ui
-  effects/          # 高层模块，可依赖 @core 和 UI 库
-    access/         # 路由/菜单生成与权限指令
-    common-ui/      # 通用 UI 组件（ApiComponent、IconPicker、VCropper、Tippy 等）
-    hooks/          # useAppConfig 等
-    layouts/        # BasicLayout、登录页、各类 widgets
-    plugins/        # Motion 等插件
-    request/        # RequestClient（axios 封装 + 拦截器体系）
-  constants/        # 全局常量（LOGIN_PATH 等）
-  icons/            # Iconify 图标封装
-  locales/          # vue-i18n 初始化、loadLocalesMap 工具
-  preferences/      # 对外暴露 @core/preferences 的公共 API
-  stores/           # Pinia 全局 store：useAccessStore、useUserStore、useTabbarStore
-  styles/           # 全局 CSS / TailwindCSS 基础样式
-  types/            # 共享 TypeScript 类型
-  utils/            # 共享工具函数（mergeRouteModules、mapTree 等）
+### 路由画布结构
 
-internal/
-  lint-configs/     # ESLint、Prettier、Stylelint、commitlint 配置包
-  node-utils/       # 构建时 Node 工具
-  tailwind-config/  # 共享 Tailwind 配置
-  tsconfig/         # 基础 tsconfig
-  vite-config/      # 共享 Vite 配置工厂 + 插件集合
+```
+① 基础配置
+   - 路径、Method、Host、协议、描述
 
-scripts/
-  vsh/              # CLI 工具（lint、check-dep、check-circular、publint）
-  turbo-run/        # 交互式 turbo 运行器
+② 服务转发
+   - 目标服务、负载均衡策略、权重配置、超时、重试
 
-playground/         # 组件演示场
-docs/               # VitePress 文档
+③ 流量治理
+   - 限流、熔断、灰度发布、流量镜像
+
+④ 请求处理
+   - URL重写、Header转换、Body转换、缓存策略
+
+⑤ 安全控制
+   - 鉴权方式、IP控制、WAF规则、数据脱敏
+
+⑥ 插件扩展
+   - Lua插件、Wasm插件、自定义插件
+
+⑦ 可观测配置
+   - 日志级别、tracing开关、metrics开关
 ```
 
-## 核心架构说明
+### 流量管道视觉设计
 
-### 应用启动流程
+```
+Client → Auth → RateLimit → Rewrite → WAF → LoadBalance → Service
+```
 
-每个应用的 `src/main.ts` 调用 `bootstrap(namespace)`（位于 `src/bootstrap.ts`），依次执行：
+---
 
-1. 初始化**组件适配器**（`src/adapter/component/index.ts`）——将通用表单组件名映射到具体 UI 库的组件。
-2. 调用 `initSetupVbenForm()`（`src/adapter/form.ts`）配置通用表单系统。
-3. 依次初始化 i18n、Pinia stores、权限指令、Tippy、路由、MotionPlugin，最后挂载到 `#app`。
+## 四、系统信息架构
 
-### 偏好设置系统
+### 核心对象关系
 
-`@vben/preferences` 导出单例 `preferences`（`PreferenceManager`）。它是响应式的，自动持久化到 localStorage（以应用 namespace 为前缀），并驱动主题 CSS 变量的更新。各应用在 `src/preferences.ts` 中调用 `defineOverridesPreferences()` 覆盖默认值，无需修改核心代码。
+```
+Tenant (租户)
+   │
+   └── Workspace (工作空间)
+        │
+        └── Service (服务)
+             │
+             └── API (接口)
+                  │
+                  └── Route (路由)
+                       │
+                       ├── Policy (策略)
+                       │    - rate_limit
+                       │    - circuit_break
+                       │    - canary
+                       │    - auth
+                       │    - ip_filter
+                       │    - waf
+                       │
+                       └── Plugin (插件)
+```
 
-### 权限/访问系统
+---
 
-`@vben/access`（`packages/effects/access`）支持三种访问模式：
+## 五、核心数据库表
 
-- **frontend**：根据用户角色过滤静态路由。
-- **backend**：从接口（`getAllMenusApi`）获取菜单并动态注册路由。
-- **mixed**：同时使用以上两种方式。
+```
+gateway_service      - 服务管理
+gateway_api         - API管理
+gateway_route       - 路由管理
+gateway_policy       - 策略模板
+gateway_plugin       - 插件管理
+gateway_route_plugin - 路由插件绑定
+gateway_route_policy - 路由策略绑定
+gateway_certificate  - TLS证书
+gateway_audit_log   - 审计日志
+```
 
-路由守卫（`src/router/guard.ts`）在登录后首次导航时调用 `generateAccess()`，将结果存入 `useAccessStore`，再重定向到目标页。`v-access` 指令和 `<AccessControl>` 组件用于按权限码或角色控制 UI 元素显示。
+---
 
-### 请求客户端
+## 六、路由文件位置（v4.0）
 
-`@vben/request` 将 Axios 封装为 `RequestClient`。每个应用在 `src/api/request.ts` 中创建自己的实例，挂载以下拦截器：
+```
+apps/web-antdv-next/src/
+├── router/routes/modules/gateway.ts  # 网关路由配置
+└── views/
+    ├── dashboard/
+    │   └── index.vue                # 仪表盘 - 全局概览
+    ├── gateway/
+    │   ├── canvas/                   # 路由画布（核心）
+    │   │   ├── RouteCanvas.vue
+    │   │   ├── CanvasNode.vue
+    │   │   ├── DebugPanel.vue
+    │   │   └── RuntimeMetrics.vue
+    │   ├── service.vue              # 服务列表
+    │   ├── service-detail.vue       # 服务详情
+    │   ├── api.vue                  # API管理
+    │   ├── circuit-breaker.vue      # 熔断策略
+    │   ├── canary.vue               # 灰度发布
+    │   ├── retry-config.vue         # 重试策略
+    │   ├── metrics-config.vue       # 指标监控
+    │   ├── trace-config.vue         # 链路追踪
+    │   ├── health-check.vue         # 服务健康
+    │   ├── tenant.vue               # 租户管理
+    │   ├── plugin.vue               # 插件市场
+    │   ├── feature-config.vue       # 功能开关
+    │   └── auth-config.vue          # JWT配置
+    ├── route/
+    │   └── index.vue                # 路由列表
+    ├── rate-limit/
+    │   └── index.vue                # 限流策略
+    ├── security/
+    │   ├── certificate.vue         # TLS证书管理
+    │   ├── ip-blacklist.vue         # IP黑名单
+    │   └── whitelist.vue            # IP白名单（已合并到安全中心）
+    ├── observability/
+    │   ├── realtime/
+    │   │   ├── traffic.vue          # 实时流量
+    │   │   ├── health.vue           # 服务健康
+    │   │   └── load.vue             # 网关负载
+    │   ├── performance/
+    │   │   ├── slow.vue             # 慢接口排行
+    │   │   ├── latency.vue          # 延迟分布
+    │   │   └── qps.vue              # QPS趋势
+    │   ├── error/
+    │   │   ├── code.vue             # 错误码统计
+    │   │   └── exception.vue        # 异常请求
+    │   ├── trace.vue                # 链路追踪
+    │   └── log.vue                  # 访问日志
+    ├── plugin/
+    │   ├── market.vue               # 插件市场
+    │   ├── installed.vue            # 已安装插件
+    │   ├── custom.vue               # 自定义插件
+    │   └── binding.vue              # 插件绑定
+    ├── system/
+    │   └── user.vue                 # 用户管理
+    └── log/
+        └── index.vue                # 访问日志/操作审计
+```
 
-- **请求拦截**：自动附加 Bearer Token 和 Accept-Language 头。
-- **`defaultResponseInterceptor`**：解包 `{ code, data, message }` 响应格式。
-- **`authenticateResponseInterceptor`**：处理 401，自动刷新 token 或跳转登录。
-- **`errorMessageResponseInterceptor`**：调用 `message.error()` 显示错误。
+---
 
-在 API 文件中从 `#/api/request` 引入 `requestClient`（自动解包响应）或 `baseRequestClient`（原始响应）。
+## 七、当前实现状态（v4.0）
 
-### 路由组织
+### 第一期（已完成）
 
-- `src/router/routes/modules/*.ts`：需要权限验证的动态路由。
-- `src/router/routes/core/`：始终可访问的路由（登录页、404 等）。
-- `mergeRouteModules(import.meta.glob(...))` 用于聚合路由模块文件。
-- 动态路由在运行时由权限系统注册。
+| 菜单 | 路由路径 | 页面文件 | 状态 |
+|------|----------|----------|------|
+| 仪表盘 | /dashboard | dashboard/index.vue | ✅ |
+| **流量引擎-路由管理** | | | |
+| - 路由列表 | /traffic/routes/list | route/index.vue | ✅ |
+| - 路由画布 | /traffic/routes/canvas/:id | gateway/canvas/RouteCanvas.vue | ✅ |
+| **流量引擎-服务管理** | | | |
+| - 服务列表 | /traffic/services/list | gateway/service.vue | ✅ |
+| - 服务实例 | /traffic/services/instance | gateway/service-detail.vue | ✅ |
+| **流量引擎-流量策略** | | | |
+| - 限流策略 | /traffic/policy/rate-limit | rate-limit/index.vue | ✅ |
+| - 熔断策略 | /traffic/policy/circuit-breaker | gateway/circuit-breaker.vue | ✅ |
+| - 重试策略 | /traffic/policy/retry | gateway/retry-config.vue | ✅ |
+| - 灰度发布 | /traffic/policy/canary | gateway/canary.vue | ✅ |
+| **流量引擎-策略模板** | | | |
+| - 限流模板 | /traffic/templates/rate-limit-template | rate-limit/index.vue | ✅ |
+| - 熔断模板 | /traffic/templates/circuit-breaker-template | gateway/circuit-breaker.vue | ✅ |
+| - 灰度模板 | /traffic/templates/canary-template | gateway/canary.vue | ✅ |
+| **安全中心** | | | |
+| - TLS证书 | /security/certificate | security/certificate.vue | ✅ |
+| - IP黑名单 | /security/network/blacklist | security/ip-blacklist.vue | ✅ |
+| - JWT配置 | /security/auth/jwt | security/auth-config.vue | ✅ |
+| - API Key | /security/auth/api-key | security/auth/api-key.vue | ✅ |
+| - OAuth配置 | /security/auth/oauth | security/auth/oauth.vue | ✅ |
+| - 免鉴权API | /security/public | security/whitelist.vue | ✅ |
+| - SQL注入 | /security/waf/sql | security/waf/sql.vue | ✅ |
+| - XSS防护 | /security/waf/xss | security/waf/xss.vue | ✅ |
+| - 自定义规则 | /security/waf/custom | security/waf/custom.vue | ✅ |
+| **可观测中心** | | | |
+| - 实时流量 | /observability/realtime/traffic | observability/realtime/traffic.vue | ✅ |
+| - 服务健康 | /observability/realtime/health | observability/realtime/health.vue | ✅ |
+| - 访问日志 | /observability/log | log/index.vue | ✅ |
+| - QPS趋势 | /observability/metrics/qps | observability/performance/qps.vue | ✅ |
+| - 延迟分布 | /observability/metrics/latency | observability/performance/latency.vue | ✅ |
+| - 慢接口排行 | /observability/metrics/slow | observability/performance/slow.vue | ✅ |
+| - 链路追踪 | /observability/trace | observability/trace.vue | ✅ |
+| - 告警中心 | /observability/alarm | observability/alarm.vue | ✅ |
+| **插件中心** | | | |
+| - 插件市场 | /plugin/market | gateway/plugin.vue | ✅ |
+| - 自定义插件 | /plugin/custom | plugin/custom.vue | ✅ |
+| - 插件绑定 | /plugin/binding | plugin/binding.vue | ✅ |
+| **平台管理** | | | |
+| - 租户管理 | /platform/tenant | gateway/tenant.vue | ✅ |
+| - 用户管理 | /platform/user | system/user.vue | ✅ |
+| - 操作审计 | /platform/audit | log/index.vue | ✅ |
+| **关于** | /about | _core/about/index.vue | ✅ |
 
-### 适配器模式
+### 第二期（待实现）
 
-每个 UI 库应用在 `src/adapter/` 下提供适配器，将 `@vben/common-ui` 的通用 form/modal/drawer 组件桥接到具体组件库。这是 `web-antd`、`web-ele` 等应用之间的主要差异所在。
+- AI中心（AI路由生成、AI流量优化、AI异常分析、AI策略推荐）
+- 平台管理（角色权限、网关配置、集群配置）
 
-### 全局 Pinia Store
+---
 
-- `useAccessStore`：token、路由、菜单、锁屏、登录过期状态。
-- `useUserStore`：用户信息、角色、homePath。
-- `useTabbarStore`：已打开标签页管理。
+## 八、路由画布Tab设计
 
-所有 store 通过 `@vben/stores` 的 `initStores(app, { namespace })` 统一初始化。
+```typescript
+// 路由画布Tab配置
+const routeCanvasTabs = [
+  { key: 'basic', label: '基础配置', icon: 'SettingOutlined' },
+  { key: 'forward', label: '服务转发', icon: 'ForwardOutlined' },
+  { key: 'traffic', label: '流量治理', icon: 'ThunderboltOutlined' },
+  { key: 'request', label: '请求处理', icon: 'SwapOutlined' },
+  { key: 'security', label: '安全控制', icon: 'SafetyOutlined' },
+  { key: 'plugin', label: '插件扩展', icon: 'AppstoreOutlined' },
+  { key: 'observability', label: '可观测', icon: 'FundOutlined' },
+];
+```
 
-### Mock 后端
+---
 
-`apps/backend-mock` 是一个 Nitro 服务器，可单独启动：`pnpm -F @vben/backend-mock start`。Vite 开发服务器通过 `vite.config.ts`（位于 `internal/vite-config`）将 API 请求代理到该服务。
+## 九、关键交互逻辑
 
-## 开发约定
+### 1. 路由画布保存逻辑
+- 支持草稿保存
+- 支持立即发布
+- 支持灰度发布
 
-- **路径别名**：`#/*` 指向各应用的 `./src/*`（在 `package.json#imports` 中定义）。
-- **依赖版本管理**：内部包使用 `workspace:*`，第三方包使用 `catalog:`（版本集中在 `pnpm-workspace.yaml#catalog` 中管理）。
-- **提交规范**：遵循 Conventional Commits（`feat`、`fix`、`chore`、`docs`、`refactor`、`perf`、`test`、`ci`、`style`、`types`、`revert`），由 lefthook + commitlint 强制执行。
-- **pre-commit 钩子**（lefthook）：自动对暂存文件执行 prettier + eslint + stylelint，推荐使用 `pnpm commit`（czg）提交。
-- **新增页面**：在 `src/views/` 下创建 `.vue` 文件，在 `src/router/routes/modules/` 下添加路由模块；若使用 backend 模式，还需确保后端接口返回对应菜单数据。
-- **国际化**：统一使用 `$t('key')`，locale 文件位于 `packages/locales/`，项目级国际化文件位于 `src/locales/langs`。
+### 2. 策略模板引用
+- 可选择已有模板快速填充
+- 可自定义配置覆盖模板
+- 模板修改后自动同步
+
+### 3. 服务路由联动
+- 服务详情页可直接跳转到路由画布
+- 路由画布自动填充目标服务信息

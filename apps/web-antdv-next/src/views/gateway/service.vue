@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import type { PageBody, PageQuery, ServiceInfo, ServiceInstance } from '@/types/api';
 
-import { onMounted, reactive, ref } from 'vue';
+import { h, onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { serviceApi } from '@/api';
 import {
   Button,
   Card,
   Descriptions,
-  DescriptionsItem,
   Form,
   FormItem,
   Input,
+  InputNumber,
   message,
   Modal,
   Select,
@@ -25,8 +26,10 @@ import {
   PlusOutlined,
   ReloadOutlined,
   SearchOutlined,
+  PoweroffOutlined,
 } from '@antdv-next/icons';
 
+const router = useRouter();
 const loading = ref(false);
 const services = ref<ServiceInfo[]>([]);
 const pagination = reactive({
@@ -98,13 +101,19 @@ const columns = [
 
 const instanceColumns = [
   { title: '实例ID', dataIndex: 'instanceId', key: 'instanceId', ellipsis: true },
-  { title: 'IP', dataIndex: 'ip', key: 'ip', width: 140 },
-  { title: '端口', dataIndex: 'port', key: 'port', width: 80 },
-  { title: '权重', dataIndex: 'weight', key: 'weight', width: 80 },
-  { title: '健康', dataIndex: 'healthy', key: 'healthy', width: 80 },
-  { title: '启用', dataIndex: 'enabled', key: 'enabled', width: 80 },
-  { title: '集群', dataIndex: 'clusterName', key: 'clusterName', width: 100 },
+  { title: 'IP', dataIndex: 'ip', key: 'ip', width: 120 },
+  { title: '端口', dataIndex: 'port', key: 'port', width: 70 },
+  { title: '权重', dataIndex: 'weight', key: 'weight', width: 100 },
+  { title: '健康', dataIndex: 'healthy', key: 'healthy', width: 70 },
+  { title: '启用', dataIndex: 'enabled', key: 'enabled', width: 70 },
+  { title: '集群', dataIndex: 'clusterName', key: 'clusterName', width: 90 },
+  { title: '操作', key: 'action', width: 150, fixed: 'right' },
 ];
+
+// 权重编辑弹窗
+const weightModalOpen = ref(false);
+const currentInstance = ref<ServiceInstance | null>(null);
+const weightForm = reactive({ weight: 1 });
 
 onMounted(() => {
   fetchServices();
@@ -155,20 +164,9 @@ async function syncFromNacos() {
   }
 }
 
-// 查看详情
-async function viewDetail(service: ServiceInfo) {
-  currentService.value = service;
-  detailModalOpen.value = true;
-  instancesLoading.value = true;
-
-  try {
-    const response = await serviceApi.getServiceInstances(service.id!);
-    instances.value = response;
-  } catch (error) {
-    console.error('获取实例列表失败:', error);
-  } finally {
-    instancesLoading.value = false;
-  }
+// 查看详情 - 跳转到服务详情页
+function viewDetail(service: ServiceInfo) {
+  router.push(`/service/detail/${service.id}`);
 }
 
 // 同步实例
@@ -220,6 +218,55 @@ async function updateSwaggerUrl(service: ServiceInfo) {
   } catch (error) {
     message.error('更新Swagger地址失败');
   }
+}
+
+// 打开权重编辑弹窗
+function openWeightModal(instance: ServiceInstance) {
+  currentInstance.value = instance;
+  weightForm.weight = instance.weight || 1;
+  weightModalOpen.value = true;
+}
+
+// 保存权重
+async function saveWeight() {
+  if (!currentInstance.value) return;
+
+  try {
+    await serviceApi.updateInstanceWeight(currentInstance.value.id!, weightForm.weight);
+    message.success('更新权重成功');
+    weightModalOpen.value = false;
+    // 刷新实例列表
+    if (currentService.value) {
+      const response = await serviceApi.getServiceInstances(currentService.value.id!);
+      instances.value = response;
+    }
+  } catch (error) {
+    message.error('更新权重失败');
+  }
+}
+
+// 切换实例启用状态（上下线）
+async function toggleInstanceEnabled(instance: ServiceInstance) {
+  const newStatus = !instance.enabled;
+  const actionText = newStatus ? '上线' : '下线';
+
+  Modal.confirm({
+    title: `确认${actionText}`,
+    content: `确定要${actionText}实例 ${instance.instanceId} 吗？`,
+    onOk: async () => {
+      try {
+        await serviceApi.updateInstanceEnabled(instance.id!, newStatus);
+        message.success(`${actionText}成功`);
+        // 刷新实例列表
+        if (currentService.value) {
+          const response = await serviceApi.getServiceInstances(currentService.value.id!);
+          instances.value = response;
+        }
+      } catch (error) {
+        message.error(`${actionText}失败`);
+      }
+    },
+  });
 }
 </script>
 
@@ -305,25 +352,25 @@ async function updateSwaggerUrl(service: ServiceInfo) {
     >
       <div v-if="currentService">
         <Descriptions :column="3" bordered size="small">
-          <DescriptionsItem label="服务名">{{ currentService.serviceName }}</DescriptionsItem>
-          <DescriptionsItem label="显示名称">{{ currentService.displayName }}</DescriptionsItem>
-          <DescriptionsItem label="协议">{{ currentService.protocol }}</DescriptionsItem>
-          <DescriptionsItem label="实例数">{{ currentService.instanceCount }}</DescriptionsItem>
-          <DescriptionsItem label="健康实例">{{ currentService.healthyInstanceCount }}</DescriptionsItem>
-          <DescriptionsItem label="状态">
+          <Descriptions.Item label="服务名">{{ currentService.serviceName }}</Descriptions.Item>
+          <Descriptions.Item label="显示名称">{{ currentService.displayName }}</Descriptions.Item>
+          <Descriptions.Item label="协议">{{ currentService.protocol }}</Descriptions.Item>
+          <Descriptions.Item label="实例数">{{ currentService.instanceCount }}</Descriptions.Item>
+          <Descriptions.Item label="健康实例">{{ currentService.healthyInstanceCount }}</Descriptions.Item>
+          <Descriptions.Item label="状态">
             <Tag :color="statusColors[currentService.status!]">
               {{ statusLabels[currentService.status!] }}
             </Tag>
-          </DescriptionsItem>
-          <DescriptionsItem label="基础路径">{{ currentService.basePath || '-' }}</DescriptionsItem>
-          <DescriptionsItem label="Swagger">
+          </Descriptions.Item>
+          <Descriptions.Item label="基础路径">{{ currentService.basePath || '-' }}</Descriptions.Item>
+          <Descriptions.Item label="Swagger">
             <a v-if="currentService.swaggerUrl" :href="currentService.swaggerUrl" target="_blank">
               查看文档
             </a>
             <span v-else>-</span>
-          </DescriptionsItem>
-          <DescriptionsItem label="最后同步">{{ currentService.lastSyncTime || '-' }}</DescriptionsItem>
-          <DescriptionsItem label="描述" :span="3">{{ currentService.description || '-' }}</DescriptionsItem>
+          </Descriptions.Item>
+          <Descriptions.Item label="最后同步">{{ currentService.lastSyncTime || '-' }}</Descriptions.Item>
+          <Descriptions.Item label="描述" :span="3">{{ currentService.description || '-' }}</Descriptions.Item>
         </Descriptions>
 
         <div class="instance-header">
@@ -351,6 +398,21 @@ async function updateSwaggerUrl(service: ServiceInfo) {
               <Tag :color="record.enabled ? 'green' : 'red'">
                 {{ record.enabled ? '启用' : '禁用' }}
               </Tag>
+            </template>
+            <template v-else-if="column.key === 'action'">
+              <Space>
+                <Button size="small" @click="openWeightModal(record as ServiceInstance)">
+                  权重
+                </Button>
+                <Button
+                  size="small"
+                  :type="record.enabled ? 'default' : 'primary'"
+                  :danger="record.enabled"
+                  @click="toggleInstanceEnabled(record as ServiceInstance)"
+                >
+                  {{ record.enabled ? '下线' : '上线' }}
+                </Button>
+              </Space>
             </template>
           </template>
         </Table>
@@ -391,6 +453,32 @@ async function updateSwaggerUrl(service: ServiceInfo) {
         </FormItem>
       </Form>
     </Modal>
+
+    <!-- 权重编辑弹窗 -->
+    <Modal
+      v-model:open="weightModalOpen"
+      title="修改实例权重"
+      @ok="saveWeight"
+    >
+      <Form :model="weightForm" :label-col="{ span: 6 }" :wrapper-col="{ span: 18 }">
+        <FormItem label="实例">
+          <span>{{ currentInstance?.instanceId }}</span>
+        </FormItem>
+        <FormItem label="当前IP">
+          <span>{{ currentInstance?.ip }}:{{ currentInstance?.port }}</span>
+        </FormItem>
+        <FormItem label="权重" required>
+          <InputNumber
+            v-model:value="weightForm.weight"
+            :min="0"
+            :max="10000"
+            :step="0.1"
+            style="width: 200px"
+          />
+          <div class="form-help">权重范围 0-10000，0表示不接收流量</div>
+        </FormItem>
+      </Form>
+    </Modal>
   </div>
 </template>
 
@@ -423,5 +511,11 @@ async function updateSwaggerUrl(service: ServiceInfo) {
 
 .instance-header h3 {
   margin: 0;
+}
+
+.form-help {
+  color: #999;
+  font-size: 12px;
+  margin-top: 4px;
 }
 </style>

@@ -27,7 +27,14 @@ export default defineConfig(async () => {
       },
       build: {
         rollupOptions: {
-          external: ['jiti'],
+          external: ['jiti', 'node:module', 'node:fs', 'node:url', 'node:assert', 'node:process', 'node:path', 'node:v8', 'node:util', 'node:crypto', 'node:tty', 'node:perf_hooks', 'node:vm', 'node:os'],
+        },
+        target: 'es2022',
+      },
+      esbuild: {
+        target: 'es2022',
+        supported: {
+          'top-level-await': true,
         },
       },
     },

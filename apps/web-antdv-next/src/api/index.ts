@@ -31,3 +31,27 @@ export { default as serviceApi } from './service';
 // API管理
 export * from './apiInfo';
 export { default as apiInfoApi } from './apiInfo';
+
+// 鉴权配置管理
+export * from './authConfig';
+export { default as authConfigApi } from './authConfig';
+
+// 超时配置管理
+export * from './timeoutConfig';
+export { default as timeoutConfigApi } from './timeoutConfig';
+
+// 负载均衡配置管理
+export * from './loadBalanceConfig';
+export { default as loadBalanceConfigApi } from './loadBalanceConfig';
+
+// 证书管理
+export * from './certificate';
+export { default as certificateApi } from './certificate';
+
+// 重试配置管理
+export * from './retryConfig';
+export { default as retryConfigApi } from './retryConfig';
+
+// 健康检查配置管理
+export * from './healthCheckConfig';
+export { default as healthCheckConfigApi } from './healthCheckConfig';

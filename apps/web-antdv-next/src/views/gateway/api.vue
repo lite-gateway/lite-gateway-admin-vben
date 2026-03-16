@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ApiInfo, PageBody, PageQuery, ServiceInfo } from '@/types/api';
 
-import { onMounted, reactive, ref } from 'vue';
+import { h, onMounted, reactive, ref } from 'vue';
 
 import { apiInfoApi, serviceApi } from '@/api';
 import {
@@ -239,26 +239,32 @@ async function handleEditOk() {
   }
 }
 
-// 发布API
+// 发布API - 自动创建路由
 async function publishApi(id: number) {
   try {
     await apiInfoApi.publishApi(id);
-    message.success('发布成功');
+    message.success('发布成功，路由已自动创建');
     fetchApis();
   } catch (error) {
     message.error('发布失败');
   }
 }
 
-// 下线API
+// 下线API - 自动禁用路由
 async function offlineApi(id: number) {
-  try {
-    await apiInfoApi.offlineApi(id);
-    message.success('下线成功');
-    fetchApis();
-  } catch (error) {
-    message.error('下线失败');
-  }
+  Modal.confirm({
+    title: '确认下线',
+    content: '下线后将自动禁用对应的路由，是否继续？',
+    onOk: async () => {
+      try {
+        await apiInfoApi.offlineApi(id);
+        message.success('下线成功，路由已自动禁用');
+        fetchApis();
+      } catch (error) {
+        message.error('下线失败');
+      }
+    },
+  });
 }
 
 // 删除API
